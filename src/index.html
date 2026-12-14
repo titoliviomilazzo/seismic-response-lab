@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="합성 지진파, 강도, 건물 층수에 따라 가상 골조의 구조응답을 비교하는 교육용 데모.">
+<title>지진파와 건물 응답 | 구조응답 실험실</title>
+<style>/* INLINE_FONTS */
+:root{--ground:#edf2f4;--paper:#fff;--scene:#e8eff1;--ink:#131d23;--muted:#4e6069;--edge:#e1e8eb;--accent:#1b6c80;--accent-solid:#13586a;--ghost:#a8b7bd;--gap:24px;--radius:8px;font:14px/1.53 "IBM Plex Sans KR","Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:var(--ground);font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}body{margin:0}h1,h2,p,figure{margin:0}button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}[hidden]{display:none!important}
+.top,.sheet{max-width:1296px;margin-inline:auto}.top{height:54px;display:flex;justify-content:space-between;align-items:center;padding-inline:28px}.brand{display:flex;gap:10px;align-items:center;font-weight:700;letter-spacing:-.02em}.mark{width:23px;height:22px;display:grid;align-content:center;gap:3px}.mark i{height:2px;background:var(--accent);width:14px;display:block}.mark i:nth-child(1){margin-left:7px}.mark i:nth-child(2){margin-left:5px}.mark i:nth-child(3){margin-left:3px}.tag{color:var(--muted);font-size:12px}.sheet{background:var(--paper);border:1px solid var(--edge);border-radius:16px;padding:25px 28px 18px;margin-bottom:14px}.intro{display:flex;align-items:end;justify-content:space-between;gap:var(--gap);margin-bottom:20px}.intro h1{font-size:28px;line-height:1.21;letter-spacing:-.057em}.intro p{margin-top:7px;color:var(--muted);overflow-wrap:break-word;word-break:keep-all}
+fieldset{margin:0;padding:0;border:0;min-width:0}.intensity legend{padding:0;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:4px}.switch{display:grid;grid-template-columns:1fr 1fr;background:#eef2f3;padding:3px;border-radius:var(--radius);gap:3px;min-width:284px}.switch button{min-height:39px;padding:5px 13px;border:0;border-radius:6px;background:transparent;color:#3e4c54;font-weight:700;white-space:nowrap}.switch button:hover{background:#e4eaed}.switch button[aria-pressed=true]{background:#203640;color:#fff}.switch .pga-label{font-size:13px;margin-left:3px;font-weight:400}
+.workspace{display:grid;grid-template-columns:minmax(0,1.64fr) minmax(0,1fr);gap:var(--gap)}.panel{min-width:0;border:1px solid var(--edge);border-radius:var(--radius);overflow:hidden}.panel-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:15px 18px 12px}.panel h2{font-size:16px;line-height:1.3;letter-spacing:-.036em}.panel-head p,.small{font-size:13px;color:var(--muted)}
+.viewport{position:relative;height:345px;background:var(--scene);overflow:hidden;isolation:isolate}.viewport canvas{display:block;width:100%;height:100%}.viewport .scene-label{position:absolute;left:16px;top:14px;margin:0;background:#f6fafb;color:#24424f;border:1px solid #dae4e8;padding:4px 7px;border-radius:4px;font-size:12px;font-weight:700;pointer-events:none}.viewport .scene-axis{position:absolute;left:16px;bottom:13px;display:flex;align-items:center;gap:6px;color:#36515d;font-size:12px;pointer-events:none}.scene-axis i{font-style:normal;font-size:18px;line-height:1}.legend{display:flex;align-items:center;gap:14px;color:var(--muted);font-size:13px;padding:10px 16px;min-height:42px;flex-wrap:wrap}.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:13px;height:3px;background:var(--accent);display:inline-block}.legend .original{height:1px;background:transparent;border-top:1px dashed #55717d}.legend .baseline{height:3px;background:var(--ghost)}.legend .exaggeration{margin-left:auto}
+.drift{padding:0 18px}.drift .panel-head{padding-inline:0}.reading{display:flex;align-items:center;gap:13px;margin:6px 0 11px;padding:5px 0 12px;border-bottom:1px solid var(--edge)}.reading strong{font-size:36px;line-height:1.05;white-space:nowrap;font-weight:700;letter-spacing:-.055em}.reading strong small{font-size:18px;margin-left:2px;letter-spacing:0}.reading span{color:var(--muted);font-size:13px}.plot{padding-block:1px}.plot-row,.plot-axis{display:grid;grid-template-columns:35px minmax(0,1fr) 56px;gap:8px;align-items:center}.plot-row{min-height:34px}.storey{color:var(--muted);font-size:13px}.plot-row.peak .storey,.plot-row.peak .number{color:var(--accent-solid);font-weight:700}.number{text-align:right;font-size:13px}.track{height:28px;position:relative;border-left:1px solid #a5b5bc;border-right:1px solid var(--edge)}.track:before,.track:after{position:absolute;content:"";top:0;bottom:0;width:1px;background:var(--edge);z-index:0}.track:before{left:33.333%}.track:after{left:66.667%}.bar,.reference{position:absolute;left:0;z-index:1;display:block}.bar{height:9px;top:7px;background:var(--accent)}.reference{height:3px;top:19px;background:var(--ghost)}.plot-axis{font-size:11px;color:var(--muted);margin-top:3px}.ticks{display:flex;justify-content:space-between;white-space:nowrap}.drift .legend{padding-inline:0;min-height:33px;gap:12px}.explain{padding:7px 0 12px;border-top:1px solid var(--edge);font-size:12px;color:var(--muted);word-break:keep-all}
+.wave{margin-top:var(--gap)}.wave .panel-head{align-items:center;padding-bottom:1px}.wave-head-side{display:flex;align-items:center;gap:12px}.play{min-height:33px;min-width:94px;border:1px solid #b9c7cd;border-radius:6px;padding:4px 9px;font-weight:700;background:#fff;color:#203640;white-space:nowrap}.play:hover{background:#edf2f4}.play:disabled{color:var(--muted);cursor:default}.wave-body{padding:0 18px 12px}.trace{display:block;width:100%;height:86px}.scrub{display:grid;grid-template-columns:1fr 65px;gap:12px;align-items:center}.scrub input{width:100%;margin:0;accent-color:var(--accent)}.scrub output{text-align:right;font-size:12px;color:var(--muted)}.notice{margin-top:13px;font-size:12px;color:var(--muted);word-break:keep-all}
+@media(max-width:1320px){.top,.sheet{margin-inline:12px}}
+@media(max-width:900px){.top{padding-inline:18px}.sheet{padding:19px 17px 14px}.workspace{gap:16px;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}.wave{margin-top:16px}.drift{padding-inline:13px}.legend{gap:11px}}
+@media(max-width:640px){.top{margin:0;height:47px;padding:0 16px}.brand{font-size:13px}.sheet{margin:0;border-radius:0;border-width:1px 0 0;padding:17px 16px}.intro{display:block;margin-bottom:14px}.intro h1{font-size:23px}.intro p{margin:5px 0 11px;font-size:13px}.switch{min-width:0}.switch button{min-height:44px}.workspace{grid-template-columns:1fr;gap:12px}.panel-head{padding:11px 12px 9px}.viewport{height:230px}.viewport .scene-label{left:9px;top:9px}.viewport .scene-axis{left:9px;bottom:9px}.legend{padding:6px 9px;min-height:33px;gap:9px}.legend .exaggeration{margin-left:auto;font-size:11px}.drift .panel-head{padding-bottom:6px}.reading{margin:0 0 6px;padding:3px 0 7px;gap:10px}.reading strong{font-size:30px}.plot-row{min-height:25px}.track{height:25px}.bar{top:5px;height:8px}.reference{top:15px}.plot-axis{margin-top:2px}.drift .legend{min-height:28px}.explain{padding:5px 0 7px}.wave{margin-top:12px}.play{min-height:44px}.building .panel-head{align-items:center;padding-block:6px}.viewport .scene-axis{background:#f6fafb;border-radius:4px;padding:1px 5px}.wave-body{padding:0 11px 11px}.wave .scrub input{min-height:30px}.wave-head-side{gap:7px}.trace{height:76px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important}}
+.intro{align-items:center;margin-bottom:15px}
+.model-tag{white-space:nowrap;color:var(--muted);font-size:13px;background:#eef3f4;border-radius:5px;padding:5px 9px}
+.scenarios{display:grid;grid-template-columns:minmax(176px,1fr) minmax(100px,.48fr) minmax(280px,1.2fr);gap:16px;margin-bottom:17px;padding:12px 14px;background:#f3f6f7;border:1px solid var(--edge);border-radius:var(--radius)}
+.choose{display:grid;gap:4px;min-width:0}
+.choose span,.intensity legend{font-size:13px;color:var(--muted);font-weight:700;margin-bottom:0}
+.choose select{width:100%;min-height:41px;color:var(--ink);background:#fff;border:1px solid #bac9cf;border-radius:6px;padding-inline:9px;font:inherit;font-weight:700}
+.choose select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.switch{grid-template-columns:repeat(3,1fr);min-width:0;gap:3px;margin-top:4px;background:#e7edef}
+.switch button{min-height:35px;padding-inline:6px}
+.building{display:flex;flex-direction:column;min-height:0}
+.viewport{flex:1 0 300px;min-height:300px}
+.drift .panel-head{padding-bottom:7px}
+.reading{margin:4px 0 10px;display:grid;grid-template-columns:1fr .85fr;gap:10px;padding:3px 0 11px}
+.reading strong{display:block;margin:4px 0 3px}
+.reading .roof{font-size:28px;font-weight:600}
+.reading .metric-label{font-size:13px;font-weight:700;color:var(--ink)}
+.reading .metric-detail{font-size:12px;color:var(--muted)}
+.plot-row{min-height:27px}
+.track{height:25px}.bar{top:5px}.reference{top:16px}
+.wave-facts{display:grid;grid-template-columns:repeat(5,1fr);margin:7px 18px 3px;padding:8px 0;border-block:1px solid var(--edge)}
+.wave-facts div{padding:0 11px;border-left:1px solid var(--edge)}
+.wave-facts div:first-child{padding-left:0;border:0}
+.wave-facts dt{font-size:12px;color:var(--muted)}
+.wave-unit{font-size:12px;color:var(--muted);margin-top:4px}.wave-facts dd{margin:1px 0 0;font-size:16px;font-weight:700}
+.assumptions{margin-top:12px;font-size:13px}
+.assumptions summary{display:list-item;width:fit-content;font-weight:700;cursor:pointer}
+.assumptions p{font-size:13px;max-width:94ch;color:var(--muted);margin-top:6px;word-break:keep-all}
+.notice{margin-top:7px}.scrub{grid-template-columns:minmax(0,1fr) 84px}.scrub output{white-space:nowrap}
+@media(max-width:900px){.scenarios{grid-template-columns:minmax(135px,1fr) minmax(72px,.46fr) minmax(200px,1.18fr);gap:9px}.reading strong{font-size:31px}.reading .roof{font-size:24px}}
+@media(max-width:640px){
+  .intro{margin-bottom:12px}.intro p{margin-bottom:0}.model-tag{display:none}
+  .scenarios{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);padding:9px;gap:8px;margin-bottom:12px}
+  .choose select{min-height:44px}.intensity{grid-column:1/-1}.switch button{min-height:44px}
+  .viewport{flex:0 0 225px;min-height:225px}
+  .plot-row{min-height:24px}.track{height:23px}
+  .reading strong{font-size:28px}.drift .panel-head{padding-bottom:6px}.reading{margin-bottom:6px;padding-bottom:6px}
+  .wave-facts{grid-template-columns:repeat(2,1fr);margin:6px 11px 2px;gap:5px 0;padding:5px 0}
+  .wave-facts div:nth-child(odd){border:0;padding-left:0}
+  .wave .panel-head{align-items:flex-start;flex-direction:column;gap:4px}
+}
+@media(max-width:360px){
+  .viewport .scene-label,.viewport .scene-axis{font-size:11px}
+  .building .panel-head{padding-inline:8px}.wave-head-side{gap:5px}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span> 구조응답 실험실</div><p class="tag">첨단 GPU 과제 · 공개 데모</p></header>
+<main class="sheet">
+  <header class="intro">
+    <div><h1>지진파에 따른 건물 응답</h1><p>합성 지진파와 가상 건물의 조건을 바꿔 변형이 어디에 집중되는지 비교합니다.</p></div>
+    <span class="model-tag">합성 지진파 · 탄성 응답</span>
+  </header>
+  <div class="scenarios">
+    <label class="choose"><span>합성 지진파</span><select id="record">
+      <option value="short">단주기 진동형</option><option value="pulse" selected>펄스형</option><option value="long">긴 지속형</option>
+    </select></label>
+    <label class="choose choose-floor"><span>건물 층수</span><select id="floors">
+      <option value="3">3층</option><option value="4">4층</option><option value="5" selected>5층</option>
+      <option value="6">6층</option><option value="7">7층</option><option value="8">8층</option>
+      <option value="9">9층</option><option value="10">10층</option><option value="11">11층</option><option value="12">12층</option>
+    </select></label>
+    <fieldset class="intensity"><legend>지진파 강도 (PGA)</legend>
+      <div class="switch">
+        <button type="button" data-case="1" aria-pressed="false">0.12 g</button>
+        <button type="button" data-case="2" aria-pressed="true">0.24 g</button>
+        <button type="button" data-case="3" aria-pressed="false">0.36 g</button>
+      </div>
+    </fieldset>
+  </div>
+  <div class="workspace">
+    <figure class="panel building" aria-labelledby="building-title">
+      <div class="panel-head"><h2 id="building-title">3D 건물 움직임</h2><div class="wave-head-side"><p id="scene-time">예시 응답</p><button class="play" id="play" type="button">움직임 재생</button></div></div>
+      <div class="viewport" id="viewport">
+        <canvas id="fallback" role="img" aria-label="가상 5층 건물의 기준 위치와 변형 형상"></canvas>
+        <p class="scene-label" id="scene-mode">가상 5층 골조</p>
+        <p class="scene-axis"><i aria-hidden="true">↔</i> 지진파 입력 방향</p>
+      </div>
+      <figcaption class="legend"><span><i></i> 변형 형상</span><span><i class="original"></i> 기준 위치</span><span class="exaggeration" id="exaggeration">변위 확대</span></figcaption>
+    </figure>
+    <section class="panel drift" aria-labelledby="drift-title">
+      <div class="panel-head"><h2 id="drift-title">변형 요구량</h2><p id="case-label">탄성 응답</p></div>
+            <div class="reading" aria-live="polite" aria-atomic="true">
+        <div><span class="metric-label">최대 층간변위비</span><strong id="peak-value">–</strong><span id="peak-floor" class="metric-detail">발생 층</span></div>
+        <div><span class="metric-label">지붕 최대변위</span><strong class="roof" id="roof-value">–</strong><span class="metric-detail">지반 기준 수평변위</span></div>
+      </div>
+      <div class="plot" id="drift-plot" role="list" aria-label="층별 예시 최댓값"></div>
+      <div class="plot-axis" aria-hidden="true"><span></span><div class="ticks" id="drift-ticks"></div><span></span></div>
+      <div class="legend"><span><i></i> 현재 입력</span><span><i class="baseline"></i> 같은 조건 0.12 g</span></div>
+      <p class="explain">층간변위비는 인접 층의 상대 수평변위를 층 높이로 나눈 값입니다. 강도 비교 시 가로축은 고정됩니다.</p>
+    </section>
+  </div>
+  <section class="panel wave" aria-labelledby="wave-title">
+    <div class="panel-head"><h2 id="wave-title">입력 지진파</h2><p id="wave-desc"></p></div>
+    <dl class="wave-facts">
+      <div><dt>최대 가속도</dt><dd id="fact-pga">–</dd></div>
+      <div><dt>기록 길이</dt><dd id="fact-length">–</dd></div>
+      <div><dt>유효 지속시간 (D5–75)</dt><dd id="fact-duration">–</dd></div>
+      <div><dt>건물 1차 주기 (T1)</dt><dd id="fact-period">–</dd></div>
+      <div><dt>T1 스펙트럴 가속도¹</dt><dd id="fact-sa">–</dd></div>
+    </dl>
+    <div class="wave-body"><p class="wave-unit">입력 가속도 (g)</p>
+      <canvas class="trace" id="trace" role="img" aria-label="선택한 합성 지진파의 가속도 시간이력"></canvas>
+      <div class="scrub"><input id="scrub" type="range" min="0" max="12" step="0.05" value="0" aria-label="시점 이동"><output id="time-label" for="scrub">–</output></div>
+    </div>
+  </section>
+  <details class="assumptions"><summary>해석 가정과 지표 읽는 법</summary>
+    <p>가상 전단형 모형의 층 높이는 3.2 m, 층질량은 200 t, 층강성은 88,000 kN/m입니다. 모든 층에 같은 값을 사용하고, 1·2차 모드 감쇠비는 5%로 가정합니다. 변위비 막대는 각 층의 시간이력 최대값이며, 층별 최대값의 시각은 서로 다를 수 있습니다. 같은 지진파에서 강도(PGA)를 바꾸면 진폭을 비례 조정합니다.</p>
+    <p>¹ PSA(T1)는 5% 감쇠 응답스펙트럼에서 해당 건물의 1차 주기로 읽은 값입니다. D5–75는 누적 Arias 강도의 5%에서 75%까지 걸린 시간입니다.</p>
+  </details>
+  <p class="notice">합성 지진파에 대한 탄성 해석으로 변형 요구량을 비교합니다. 실제 건물의 손상·붕괴 또는 설계기준 적합성은 판정하지 않습니다.</p>
+  <noscript><p>강도 선택과 재생에 자바스크립트가 필요합니다.</p></noscript>
+</main>
+<script>/* INLINE_SCRIPT */</script>
+</body>
+</html>

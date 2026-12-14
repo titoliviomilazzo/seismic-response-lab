@@ -1,0 +1,16 @@
+{
+  "name": "seismic-response-lab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "generate": "python scripts/generate_scenarios.py"
+  },
+  "dependencies": {
+    "three": "0.179.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.8"
+  }
+}

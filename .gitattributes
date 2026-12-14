@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.ttf binary
+docs/index.html -text -whitespace linguist-generated=true
+**/*LICENSE*.txt -text -whitespace
+**/OFL-*.txt -text -whitespace

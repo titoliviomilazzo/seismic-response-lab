@@ -10,7 +10,7 @@
 - 변형 형상과 층별 최대 층간변위비를 함께 보고, 재생이나 시간 조절로 특정 시점의 움직임을 확인합니다.
 - 지붕 최대변위와 지진파 지속시간, 건물 1차 주기, 해당 주기의 5% 감쇠 PSA를 비교할 수 있습니다.
 
-로컬에서는 [docs/index.html](docs/index.html)을 브라우저에서 열면 됩니다. 글꼴, Three.js, 합성 응답을 HTML 한 파일에 포함해 인터넷이나 별도 서버 없이 실행됩니다. 브라우저가 WebGL을 사용할 수 없으면 2D 형상을 표시합니다.
+로컬에서는 [offline/index.html](offline/index.html)을 브라우저에서 열면 됩니다. 글꼴, Three.js, 합성 응답을 HTML 한 파일에 포함해 인터넷이나 별도 서버 없이 실행됩니다. 브라우저가 WebGL을 사용할 수 없으면 2D 형상을 표시합니다.
 
 ## 계산 범위
 
@@ -22,6 +22,6 @@
 
 1. Python 3.11 이상과 Node.js 22 이상을 준비합니다.
 2. 계산 자료를 새로 만들려면 `python -m pip install -r requirements.txt` 후 `python scripts/generate_scenarios.py`를 실행합니다. 저장소에 합성 계산 결과가 함께 있어 HTML만 다시 빌드할 때는 이 단계가 필요 없습니다.
-3. `npm ci`와 `npm run build`를 실행하면 `docs/index.html`이 갱신됩니다.
+3. `npm ci`와 `npm run build`를 실행하면 `docs/index.html`이 갱신됩니다. 오프라인 파일은 offline/index.html로 별도 생성됩니다.
 
 Three.js는 [MIT 라이선스](docs/THREE-LICENSE.txt), IBM Plex Sans KR은 [SIL OFL 1.1](docs/OFL-IBM-Plex-Sans-KR.txt)을 따릅니다.
